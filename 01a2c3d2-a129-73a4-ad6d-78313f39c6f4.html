@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10172c" />
+  <title>Цифровая гигиена для школьников</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10172c;
+      --surface: rgba(26, 36, 65, 0.78);
+      --surface-strong: #1c2849;
+      --text: #f3f5ff;
+      --muted: #b8c1dc;
+      --accent: #8e82ff;
+      --accent-2: #48e0c1;
+      --glow: rgba(125, 106, 255, 0.22);
+      --border: rgba(211, 220, 255, 0.13);
+      --shadow: rgba(3, 7, 22, 0.32);
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg: #f3f6ff;
+      --surface: rgba(255, 255, 255, 0.8);
+      --surface-strong: #ffffff;
+      --text: #202744;
+      --muted: #58617d;
+      --accent: #6555dd;
+      --accent-2: #008e79;
+      --glow: rgba(112, 91, 237, 0.15);
+      --border: rgba(50, 63, 112, 0.12);
+      --shadow: rgba(43, 52, 91, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      transition: background 0.9s cubic-bezier(0.4, 0, 0.2, 1), color 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    button { font: inherit; }
+
+    .stars,
+    .stars::before,
+    .stars::after {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      content: "";
+      background-image:
+        radial-gradient(2px 2px at 12% 22%, var(--text) 50%, transparent 100%),
+        radial-gradient(1px 1px at 32% 68%, var(--accent-2) 50%, transparent 100%),
+        radial-gradient(2px 2px at 71% 34%, var(--text) 50%, transparent 100%),
+        radial-gradient(1px 1px at 88% 79%, var(--accent) 50%, transparent 100%),
+        radial-gradient(1px 1px at 56% 13%, var(--text) 50%, transparent 100%);
+      background-size: 320px 280px;
+      opacity: 0.45;
+      animation: twinkle 5s ease-in-out infinite alternate;
+    }
+
+    .stars::before {
+      opacity: 0.35;
+      background-position: 130px 90px;
+      animation-delay: -2s;
+    }
+
+    .stars::after {
+      opacity: 0.25;
+      background-position: 55px 170px;
+      animation-delay: -4s;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.15; transform: translateY(0); }
+      to { opacity: 0.55; transform: translateY(-8px); }
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 15% 15%, var(--glow), transparent 42%),
+        radial-gradient(ellipse at 85% 35%, rgba(72, 224, 193, 0.11), transparent 38%),
+        var(--bg);
+      transition: background 0.4s;
+    }
+
+    .orb {
+      position: absolute;
+      width: 340px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.42;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+
+    .orb-one {
+      top: 5%;
+      left: -130px;
+      background: var(--accent);
+    }
+
+    .orb-two {
+      right: -140px;
+      top: 45%;
+      background: var(--accent-2);
+      animation-delay: -8s;
+    }
+
+    .grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.13;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    @keyframes drift {
+      to { transform: translate(70px, 45px) scale(1.18); }
+    }
+
+    .container {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 8px 28px var(--shadow);
+      color: var(--accent-2);
+    }
+
+    .theme-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, background 0.3s;
+    }
+
+    .theme-button:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      gap: 30px;
+      padding: 66px 0 56px;
+    }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--accent-2);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(2.5rem, 6vw, 5.2rem);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+    }
+
+    .gradient-text {
+      color: var(--accent);
+      background: linear-gradient(100deg, var(--accent), var(--accent-2));
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro {
+      max-width: 650px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 1.12rem;
+      line-height: 1.7;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    .tag {
+      padding: 9px 13px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 750;
+      letter-spacing: 0.045em;
+    }
+
+    .shield-stage {
+      position: relative;
+      display: grid;
+      min-height: 320px;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .shield-glow {
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: var(--glow);
+      filter: blur(34px);
+      animation: glow 3.8s ease-in-out infinite;
+    }
+
+    .shield {
+      width: min(230px, 70vw);
+      overflow: visible;
+      filter: drop-shadow(0 18px 35px var(--glow));
+      animation: shield-float 3.8s ease-in-out infinite;
+    }
+
+    .shield-path {
+      fill: var(--surface-strong);
+      stroke: var(--accent);
+      stroke-width: 5;
+      stroke-linejoin: round;
+    }
+
+    .shield-check {
+      fill: none;
+      stroke: var(--accent-2);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 95;
+      stroke-dashoffset: 95;
+      animation: check-draw 2.8s ease-in-out infinite;
+    }
+
+    @keyframes shield-float {
+      50% { transform: translateY(-13px) rotate(2deg); }
+    }
+
+    @keyframes glow {
+      50% { transform: scale(1.2); opacity: 0.65; }
+    }
+
+    @keyframes check-draw {
+      35%, 75% { stroke-dashoffset: 0; }
+      95%, 100% { stroke-dashoffset: 95; }
+    }
+
+    .section-heading {
+      margin: 0 0 20px;
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      letter-spacing: -0.035em;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding-bottom: 84px;
+    }
+
+    .rule-card {
+      position: relative;
+      overflow: hidden;
+      padding: 26px 24px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: 0 14px 40px var(--shadow);
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s, border-color 0.25s, background 0.3s;
+    }
+
+    .rule-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+    }
+
+    .rule-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 11px;
+    }
+
+    .rule-icon {
+      display: grid;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--glow);
+      font-size: 1.2rem;
+    }
+
+    .rule-card h3 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .rule-card p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .rule-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .reminder {
+      margin-bottom: 72px;
+      padding: 25px 28px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: linear-gradient(110deg, var(--glow), var(--surface));
+    }
+
+    .reminder strong { color: var(--accent-2); }
+
+    footer {
+      padding: 22px 0 32px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    footer strong { color: var(--text); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding-bottom: 76px;
+    }
+
+    .step-card {
+      position: relative;
+      overflow: hidden;
+      padding: 26px 24px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: 0 14px 40px var(--shadow);
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s, border-color 0.25s, background 0.3s;
+    }
+
+    .step-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--glow);
+      color: var(--accent-2);
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .step-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+    }
+
+    .step-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 18px;
+      padding-bottom: 76px;
+    }
+
+    .checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; padding-bottom: 76px; }
+    .check-item { display: inline-flex; align-items: flex-start; gap: 14px; padding: 20px 22px; border: 1px solid var(--border); border-radius: 26px; background: var(--surface); cursor: pointer; overflow: hidden; position: relative; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.45s cubic-bezier(0.4, 0, 0.2, 1), background 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s; }
+    .check-item:hover { transform: translateY(-4px) scale(1.02); border-color: var(--accent); box-shadow: 0 10px 28px var(--glow); }
+    .check-item:active { transform: translateY(0) scale(0.98); transition-duration: 0.12s; }
+    .check-item::before { content: ""; position: absolute; inset: 0; border-radius: 26px; background: conic-gradient(from 0deg at 50% 50%, var(--accent), var(--accent-2), var(--accent)); opacity: 0; transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1); z-index: 0; }
+    .check-item:hover::before { opacity: 0.13; }
+    .check-item input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 3px 0 0; border-radius: 13px; border: 2px solid var(--accent-2); background: var(--surface-strong); cursor: pointer; flex: 0 0 auto; position: relative; z-index: 2; display: grid; place-items: center; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s, border-color 0.4s, box-shadow 0.4s; }
+    .check-item input[type="checkbox"]:hover { border-color: var(--accent); transform: scale(1.1); }
+    .check-item input[type="checkbox"]:checked { background: var(--accent-2); border-color: var(--accent-2); transform: scale(1.12) rotate(-8deg); box-shadow: 0 0 0 12px var(--glow); animation: check-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both, check-glow 2.8s ease-in-out 0.5s infinite; }
+    .check-item input[type="checkbox"]:checked + .check-label .check-tick-svg { opacity: 1; transform: scale(1) rotate(0); animation: check-tick-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .check-item input[type="checkbox"]:checked + .check-label .check-tick-path { animation: check-draw 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .check-item .check-label { position: relative; z-index: 1; color: var(--text); line-height: 1.7; display: flex; align-items: flex-start; gap: 10px; }
+    .check-item .check-tick-svg { width: 22px; height: 22px; flex: 0 0 22px; opacity: 0; transform: scale(0.5) rotate(-16deg); transition: opacity 0.3s, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); margin-top: 3px; }
+    .check-item .check-tick-path { stroke-dasharray: 28; stroke-dashoffset: 28; }
+    .check-item .check-text { display: block; }
+    .check-item input:checked ~ .check-label .check-text { color: var(--accent-2); }
+    .check-item input:checked ~ .check-label .check-text strong { color: var(--accent-2); }
+    .check-item:has(input:checked) { border-color: var(--accent-2); background: linear-gradient(110deg, var(--glow), var(--surface)); animation: check-card-pulse 3.2s ease-in-out 0.6s infinite; }
+    @keyframes check-bounce { 0% { transform: scale(0.6) rotate(-14deg); opacity: 0; } 55% { transform: scale(1.26) rotate(5deg); opacity: 1; } 100% { transform: scale(1.12) rotate(-8deg); } }
+    @keyframes check-tick-in { 0% { opacity: 0; transform: scale(0.4) rotate(-20deg); } 60% { opacity: 1; transform: scale(1.12) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
+
+    .parents-lead {
+      margin: 0 0 18px;
+      color: var(--text);
+      line-height: 1.8;
+    }
+
+    .parents-sub {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      color: var(--accent-2);
+    }
+
+    .parents-list {
+      margin: 0 0 16px;
+      padding-left: 22px;
+      color: var(--muted);
+      line-height: 1.85;
+    }
+
+    .parents-list li { margin-bottom: 6px; }
+
+    .parents-foot { margin: 0; color: var(--muted); line-height: 1.7; }
+
+    .quote {
+      text-align: center;
+      font-size: 1.18rem;
+      line-height: 1.7;
+    }
+
+    .quote .quote-text {
+      font-size: 1.35rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .quote p { margin: 0 0 8px; }
+
+    .safety-check {
+      margin: 0 0 72px;
+      padding: clamp(22px, 5vw, 38px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: var(--surface);
+      box-shadow: 0 14px 40px var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .check-description {
+      margin: -8px 0 22px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .progress-track {
+      height: 13px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--border);
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.45s ease;
+    }
+
+    .progress-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .check-item:hover {
+      transform: translateX(3px);
+      border-color: var(--accent);
+    }
+
+    .check-item input {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--accent-2);
+      cursor: pointer;
+    }
+
+    .shield-message {
+      margin: 20px 0 0;
+      color: var(--accent-2);
+      font-weight: 750;
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 42px;
+      }
+
+      .shield-stage {
+        min-height: 235px;
+      }
+
+      .shield { width: 180px; }
+
+      .rules { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .checklist { grid-template-columns: 1fr; }
+    }
+
+  
+    .mini-menu {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 0;
+      justify-content: center;
+    }
+    .mini-btn {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+      padding: 11px 18px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, border-color 0.3s, background 0.3s, box-shadow 0.3s;
+    }
+    .mini-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(from 0deg at 50% 50%, var(--accent), var(--accent-2), var(--accent));
+      opacity: 0;
+      transition: opacity 0.35s;
+      z-index: -1;
+    }
+    .mini-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px var(--glow);
+    }
+    .mini-btn:hover::before { opacity: 0.18; }
+    .mini-btn:active { transform: translateY(0) scale(0.97); }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(142, 130, 255, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(142, 130, 255, 0); }
+    }
+    .mini-btn { animation: pulse-glow 3s ease-in-out infinite; }
+    .mini-btn:nth-child(2) { animation-delay: 0.7s; }
+    .mini-btn:nth-child(3) { animation-delay: 1.4s; }
+    @keyframes float-up {
+      0% { transform: translateY(8px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .mini-menu { animation: float-up 0.5s ease both; }
+
+    .card-logo:nth-child(2) { animation-delay: 0.3s; }
+    .card-logo:nth-child(3) { animation-delay: 0.6s; }
+    .card-logo:nth-child(4) { animation-delay: 0.9s; }
+    .card-logo svg { width: 100%; height: 100%; }
+    .lg-doc { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-x { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: draw-x 2.4s ease-in-out infinite; }
+    .lg-screen { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-cam { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: flash 2s ease-in-out infinite; }
+    .lg-lock { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-lock-stem { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; }
+    .lg-head, .lg-head2, .lg-head3 { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-body, .lg-body2, .lg-body3 { stroke: var(--accent-2); stroke-width: 4; fill: none; stroke-linecap: round; }
+    .lg-shield { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 4; stroke-linejoin: round; animation: shield-pulse 3s ease-in-out infinite; }
+    .lg-card { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-cross { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: draw-x 2.4s ease-in-out infinite; }
+    .lg-chat { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-dot { fill: var(--accent-2); animation: pulse 1.8s ease-in-out infinite; }
+    .lg-folder { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-folder-tab { fill: var(--accent); opacity: 0.5; }
+    .lg-acc { fill: none; stroke: var(--accent); stroke-width: 3; }
+    .lg-acc-x { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: draw-x 2.4s ease-in-out infinite; }
+    .lg-mail { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-mail-line { stroke: var(--accent-2); stroke-width: 3; stroke-linecap: round; }
+    .lg-cam2 { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-cam-lens { fill: none; stroke: var(--accent-2); stroke-width: 3; animation: spin 3s linear infinite; }
+    .lg-bank { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-bank-line { stroke: var(--accent-2); stroke-width: 3; stroke-linecap: round; }
+    .lg-no { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+    .lg-no-line { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: dash-move 2s linear infinite; }
+    .lg-clock { fill: none; stroke: var(--accent); stroke-width: 3; }
+    .lg-clock-h, .lg-clock-m { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: tick 2s steps(1, end) infinite; }
+    @keyframes logo-float { 50% { transform: translateY(-6px) rotate(1deg); } }
+    @keyframes draw-x { 0%, 100% { stroke-dasharray: 24; stroke-dashoffset: 0; } 50% { stroke-dashoffset: -24; } }
+    @keyframes flash { 50% { opacity: 0.3; } }
+    @keyframes pulse { 50% { r: 5; opacity: 0.5; } }
+    @keyframes shield-pulse { 50% { transform: scale(1.12); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes dash-move { to { stroke-dashoffset: -16; } }
+    @keyframes tick { 0%, 50% { transform: none; } 51% { transform: rotate(6deg); } }
+    .card-logo:nth-child(5) svg { animation-delay: 1.2s; }
+    .card-logo:nth-child(6) svg { animation-delay: 1.5s; }
+
+    .card-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--glow);
+      color: var(--accent-2);
+      animation: logo-float 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .card-logo:nth-child(2) { animation-delay: 0.5s; }
+    .card-logo:nth-child(3) { animation-delay: 1.0s; }
+    .card-logo:nth-child(4) { animation-delay: 1.5s; }
+    .card-logo:nth-child(5) { animation-delay: 2.0s; }
+    .card-logo:nth-child(6) { animation-delay: 2.5s; }
+    .card-logo:nth-child(7) { animation-delay: 3.0s; }
+    .card-logo:nth-child(8) { animation-delay: 3.5s; }
+    .card-logo:nth-child(9) { animation-delay: 4.0s; }
+    .card-logo:nth-child(10) { animation-delay: 4.5s; }
+    .card-logo:nth-child(11) { animation-delay: 5.0s; }
+    .card-logo:nth-child(12) { animation-delay: 5.5s; }
+    .card-logo:nth-child(13) { animation-delay: 6.0s; }
+    .card-logo:nth-child(14) { animation-delay: 6.5s; }
+    .card-logo:nth-child(15) { animation-delay: 7.0s; }
+    .card-logo svg { width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-logo:hover svg { transform: scale(1.06); }
+    .lg-doc { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-x { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: draw-x 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .lg-screen { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-cam { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: flash 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .lg-lock { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-lock-stem { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; }
+    .lg-head, .lg-head2, .lg-head3 { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-body, .lg-body2, .lg-body3 { stroke: var(--accent-2); stroke-width: 4; fill: none; stroke-linecap: round; }
+    .lg-shield { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 4; stroke-linejoin: round; animation: shield-pulse 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .lg-card { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-cross { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: draw-x 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .lg-chat { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-dot { fill: var(--accent-2); animation: pulse 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .lg-folder { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-folder-tab { fill: var(--accent); opacity: 0.5; }
+    .lg-acc { fill: none; stroke: var(--accent); stroke-width: 3; }
+    .lg-acc-x { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: draw-x 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .lg-mail { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-mail-line { stroke: var(--accent-2); stroke-width: 3; stroke-linecap: round; }
+    .lg-cam2 { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-cam-lens { fill: none; stroke: var(--accent-2); stroke-width: 3; animation: spin 5s linear infinite; }
+    .lg-bank { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .lg-bank-line { stroke: var(--accent-2); stroke-width: 3; stroke-linecap: round; }
+    .lg-no { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+    .lg-no-line { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: dash-move 3s linear infinite; }
+    .lg-clock { fill: none; stroke: var(--accent); stroke-width: 3; }
+    .lg-clock-h, .lg-clock-m { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: tick 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    @keyframes logo-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(0.6deg); } }
+    @keyframes draw-x { 0%, 100% { stroke-dasharray: 24; stroke-dashoffset: 0; } 50% { stroke-dashoffset: -24; } }
+    @keyframes flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    @keyframes pulse { 0%, 100% { r: 3; opacity: 1; } 50% { r: 5; opacity: 0.5; } }
+    @keyframes shield-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes dash-move { to { stroke-dashoffset: -16; } }
+    @keyframes tick { 0%, 85% { transform: none; } 90% { transform: rotate(5deg); } 100% { transform: none; } }
+
+    .theme-button {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                  background 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+                  color 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+                  box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+    .theme-button:hover {
+      transform: translateY(-2px) scale(1.03);
+      border-color: var(--accent);
+    }
+    .theme-button:active {
+      transform: translateY(0) scale(0.97);
+      transition-duration: 0.12s;
+    }
+    .theme-button.ripple {
+      position: relative;
+      overflow: hidden;
+    }
+    .theme-button .ink {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: conic-gradient(from 0deg at 50% 50%, var(--accent), var(--accent-2), var(--accent));
+      opacity: 0;
+      transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 0;
+    }
+    .theme-button:hover .ink { opacity: 0.16; }
+    .theme-button .label-wrap { position: relative; z-index: 1; }
+    @keyframes theme-turn {
+      0%   { transform: rotate(0deg) scale(1); }
+      40%  { transform: rotate(18deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .theme-button.turn { animation: theme-turn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+    @keyframes check-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(72, 224, 193, 0.45); } 50% { box-shadow: 0 0 0 12px rgba(72, 224, 193, 0); } }
+    @keyframes check-card-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(72, 224, 193, 0.3); } 50% { box-shadow: 0 0 0 14px rgba(72, 224, 193, 0); } }
+
+    .tag-animated { display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 0.78rem; font-weight: 750; letter-spacing: 0.045em; cursor: default; position: relative; overflow: hidden; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.6s cubic-bezier(0.4, 0, 0.2, 1), color 0.6s cubic-bezier(0.4, 0, 0.2, 1); animation: tag-breathe 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .tag-animated::before { content: ""; position: absolute; inset: 0; border-radius: 999px; background: conic-gradient(from 0deg at 50% 50%, var(--accent), var(--accent-2), var(--accent)); opacity: 0; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1); z-index: 0; }
+    .tag-animated:hover { transform: translateY(-2px) scale(1.05); border-color: var(--accent); }
+    .tag-animated:hover::before { opacity: 0.16; }
+    .tag-animated:active { transform: translateY(0) scale(0.97); transition-duration: 0.12s; }
+    .tag-animated span { position: relative; z-index: 1; display: inline-block; animation: tag-rise 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .tag-animated:nth-child(1) { animation-delay: 0s; } .tag-animated:nth-child(2) { animation-delay: 0.35s; } .tag-animated:nth-child(3) { animation-delay: 0.7s; } .tag-animated:nth-child(4) { animation-delay: 1.05s; } .tag-animated:nth-child(5) { animation-delay: 1.4s; } .tag-animated:nth-child(6) { animation-delay: 1.75s; } .tag-animated:nth-child(7) { animation-delay: 2.1s; }
+    .tag-animated:hover { animation: tag-wiggle 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    @keyframes tag-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes tag-rise { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes tag-wiggle { 0% { transform: translateY(-2px) scale(1.05) rotate(0); } 30% { transform: translateY(-4px) scale(1.06) rotate(-3deg); } 60% { transform: translateY(-2px) scale(1.04) rotate(2deg); } 100% { transform: translateY(-3px) scale(1.05) rotate(0); } }
+
+
+    /* анимация галочки + сдвиг текста при отметке */
+    .check-item input[type="checkbox"]:checked ~ .check-label { transform: translateX(8px); transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .check-item input[type="checkbox"]:not(:checked) ~ .check-label { transform: translateX(0); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .check-item input[type="checkbox"]:checked ~ .check-label .check-text { color: var(--accent-2); transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    /* частицы-звёздочки */
+    .spark { position: absolute; width: 11px; height: 11px; pointer-events: none; z-index: 5; background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); clip-path: polygon(50% 0%, 61% 32%, 98% 32%, 68% 52%, 79% 85%, 50% 66%, 21% 85%, 32% 52%, 2% 32%, 39% 32%); animation: spark-out 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) both, spark-twinkle 0.75s ease-in-out infinite; }
+    .spark::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: radial-gradient(circle, var(--accent-2), transparent 60%); opacity: 0.35; filter: blur(4px); animation: spark-trail 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    @keyframes spark-trail { 0% { opacity: 0.55; transform: scale(1.6); } 100% { opacity: 0; transform: scale(0.2); } }
+    @keyframes spark-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes spark-out { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .check-item input[type="checkbox"]:checked ~ .check-label, .spark { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+
+    .menu-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, border-color 0.3s, background 0.3s, box-shadow 0.3s;
+      font: inherit;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+    }
+    .menu-trigger:hover {
+      transform: translateY(-3px) scale(1.04);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px var(--glow);
+    }
+    .menu-trigger:active { transform: translateY(0) scale(0.97); }
+    .menu-trigger-box { display: grid; width: 26px; height: 26px; place-items: center; flex: 0 0 26px; }
+    .menu-trigger .label-wrap { position: relative; z-index: 1; }
+    .menu-trigger .ink { position: absolute; inset: 0; border-radius: 999px; background: conic-gradient(from 0deg at 50% 50%, var(--accent), var(--accent-2), var(--accent)); opacity: 0; transition: opacity 0.7s; z-index: 0; }
+    .menu-trigger:hover .ink { opacity: 0.16; }
+    .menu-icon { width: 100%; height: 100%; stroke: var(--accent-2); stroke-width: 3.5; stroke-linecap: round; fill: none; }
+
+    .nav-dropdown {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px auto 0;
+      padding: 12px;
+      max-width: 320px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 0 14px 40px var(--shadow);
+      backdrop-filter: blur(12px);
+      animation: nav-drop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .nav-dropdown[hidden] { display: none; }
+    @keyframes nav-drop-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav-dropdown li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.25s, border-color 0.25s;
+      border: 1px solid transparent;
+      list-style: none;
+    }
+    .nav-dropdown li:hover {
+      background: var(--glow);
+      transform: translateX(4px);
+      border-color: var(--accent);
+    }
+    .nav-dropdown li:active { transform: translateX(0) scale(0.98); }
+    .nav-icon { display: grid; width: 32px; height: 32px; place-items: center; flex: 0 0 32px; color: var(--accent-2); }
+    .nav-icon svg { width: 100%; height: 100%; }
+    .nav-dropdown .lg-home { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .nav-dropdown .lg-shield { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3.5; stroke-linejoin: round; }
+    .nav-dropdown .lg-head, .nav-dropdown .lg-head2 { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 2.5; }
+    .nav-dropdown .lg-body, .nav-dropdown .lg-body2 { stroke: var(--accent-2); stroke-width: 3.5; fill: none; stroke-linecap: round; }
+
+
+    .cyber-help { max-width: 900px; margin: 2rem auto; padding: 1.5rem; font-family: Arial, sans-serif; color: var(--text); }
+    .cyber-help h2 { color: var(--accent); }
+    .resource-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .resource-card { padding: 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .resource-card h3 { margin-top: 0; }
+    .resource-card a { display: inline-block; margin-top: 0.5rem; color: var(--accent-2); font-weight: bold; }
+    .resource-card a:focus, .resource-card a:hover { color: var(--accent); }
+    .urgent-note { padding: 1rem; border-left: 5px solid var(--accent-2); background: var(--surface); }
+    .cyber-help .icon-wrap { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; margin-bottom: 10px; border-radius: 14px; background: var(--glow); color: var(--accent-2); }
+    .cyber-help .icon-wrap svg { width: 100%; height: 100%; }
+
+
+    .float-emoji { position: fixed; z-index: -1; pointer-events: none; font-size: 1.4rem; opacity: 0.35; animation: float-emoji-drift 14s linear infinite; }
+    @keyframes float-emoji-drift { from { transform: translateY(110vh) rotate(0deg); } to { transform: translateY(-10vh) rotate(360deg); } }
+
+
+    /* Анимированные иконки меню навигации */
+    .nav-svg { width: 100%; height: 100%; display: block; }
+    .nav-icon { display: grid; width: 34px; height: 34px; place-items: center; flex: 0 0 34px; color: var(--accent-2); position: relative; overflow: hidden; }
+    .nav-icon svg { width: 100%; height: 100%; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    /* Домик: подъём и лёгкий наклон при наведении */
+    .nav-icon-main:hover svg { transform: translateY(-3px) rotate(-2deg); }
+    .nav-icon-main .lg-home { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; transition: fill 0.4s, stroke 0.4s; }
+    .nav-icon-main:hover .lg-home { fill: var(--accent-2); stroke: var(--accent-2); }
+    .nav-icon-main .lg-home-line { stroke: var(--accent-2); stroke-width: 3; stroke-linecap: round; }
+
+    /* Щит: покачивание + галочка рисуется */
+    .nav-icon-steps svg { animation: shield-wiggle 5s ease-in-out infinite; }
+    .nav-icon-steps .lg-shield { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3.5; stroke-linejoin: round; transition: filter 0.4s; }
+    .nav-icon-steps:hover .lg-shield { filter: drop-shadow(0 0 6px var(--glow)); }
+    .nav-icon-steps .lg-shield-check { fill: none; stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; animation: check-draw-menu 3.6s ease-in-out infinite 0.6s; }
+    @keyframes shield-wiggle { 0%, 100% { transform: translateY(0) rotate(0); } 20% { transform: translateY(-4px) rotate(2deg); } 50% { transform: translateY(-13px) rotate(-2deg); } 75% { transform: translateY(-2px) rotate(1deg); } }
+
+    /* Галочка: подпрыгивание + отрисовка линии */
+    .nav-icon-checklist svg { animation: tick-bounce 4.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    .nav-icon-checklist .lg-tick-circle { fill: none; stroke: var(--accent); stroke-width: 3; }
+    .nav-icon-checklist .lg-tick-path { fill: none; stroke: var(--accent-2); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 26; stroke-dashoffset: 26; animation: check-draw-menu 2.6s ease-in-out infinite 0.4s; }
+    @keyframes tick-bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-7px); } 60% { transform: translateY(0); } }
+
+    /* Люди: две фигурки поочерёдно поднимаются */
+    .nav-icon-parents svg { animation: people-float 5s ease-in-out infinite; }
+    .nav-icon-parents:hover svg { transform: scale(1.1) rotate(1deg); }
+    .nav-icon-parents .lg-head, .nav-icon-parents .lg-head2 { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 2.5; }
+    .nav-icon-parents .lg-body, .nav-icon-parents .lg-body2 { stroke: var(--accent-2); stroke-width: 3.5; fill: none; stroke-linecap: round; }
+    @keyframes people-float { 0%, 100% { transform: translateY(0); } 33% { transform: translateY(-5px); } 66% { transform: translateY(0); } }
+
+    /* Монитор: экран «зажигается» + точка пульсирует */
+    .nav-icon-cyber:hover svg { transform: rotate(-3deg) scale(1.08); }
+    .nav-icon-cyber .lg-monitor { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; transition: fill 0.5s; }
+    .nav-icon-cyber:hover .lg-monitor { fill: var(--accent-2); }
+    .nav-icon-cyber .lg-monitor-lock { stroke: var(--accent-2); stroke-width: 3.5; stroke-linecap: round; }
+    .nav-icon-cyber .lg-monitor-dot { fill: var(--accent-2); animation: dot-pulse 2.2s ease-in-out infinite; }
+    @keyframes dot-pulse { 0%, 100% { r: 2; opacity: 1; } 50% { r: 4; opacity: 0.5; } }
+
+    /* Фишинг: крестик «проявляется» + точка мигает */
+    .nav-icon-quiz svg { animation: quiz-flash 5s ease-in-out infinite; }
+    .nav-icon-quiz .lg-quiz { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .nav-icon-quiz .lg-quiz-x { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw-menu 3s ease-in-out infinite 0.3s; }
+    .nav-icon-quiz .lg-quiz-dot { fill: var(--accent); animation: dot-pulse 1.8s ease-in-out infinite; }
+    @keyframes quiz-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+    /* Молния: вспышка + линия сдвигается */
+    .nav-icon-challenge svg { animation: bolt-flash 3.2s ease-in-out infinite; }
+    .nav-icon-challenge:hover svg { transform: scale(1.15) rotate(6deg); }
+    .nav-icon-challenge .lg-bolt { fill: var(--accent-2); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 4px var(--glow)); }
+    .nav-icon-challenge .lg-bolt-line { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 18; stroke-dashoffset: 18; animation: check-draw-menu 2.2s ease-in-out infinite 0.2s; }
+    @keyframes bolt-flash { 0%, 100% { opacity: 1; } 40% { opacity: 0.55; } 45% { opacity: 1; } }
+
+    /* Общая анимация рисования линий (переиспользуется) */
+    @keyframes check-draw-menu { 0% { stroke-dashoffset: 28; } 55%, 75% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 28; } }
+
+    /* При наведении на пункт — все иконки чуть подрастают */
+    .nav-dropdown li:hover .nav-icon svg { transform: scale(1.12); }
+    .nav-dropdown li:active .nav-icon svg { transform: scale(0.95); }
+
+
+    /* Гамбургер → крестик при открытом меню */
+    .menu-icon { width: 100%; height: 100%; stroke: var(--accent-2); stroke-width: 3.5; stroke-linecap: round; fill: none; transition: transform 0.5s; }
+    .menu-trigger[aria-expanded="true"] .lg-menu-top { transform: translateY(8px) rotate(45deg); transform-origin: center; }
+    .menu-trigger[aria-expanded="true"] .lg-menu-mid { opacity: 0; transform: scaleX(0); }
+    .menu-trigger[aria-expanded="true"] .lg-menu-bot { transform: translateY(-8px) rotate(-45deg); transform-origin: center; }
+    .lg-menu-top, .lg-menu-mid, .lg-menu-bot { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s; }
+
+
+    /* Анимированные иконки карточек ресурсов */
+    .rc-icon { display: grid; width: 52px; height: 52px; place-items: center; margin-bottom: 12px; border-radius: 16px; background: var(--glow); color: var(--accent-2); position: relative; overflow: hidden; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s; }
+    .rc-icon svg { width: 100%; height: 100%; display: block; }
+    .resource-card:hover .rc-icon { transform: translateY(-4px) scale(1.08); box-shadow: 0 10px 26px var(--glow); }
+    .resource-card:hover .rc-icon svg { transform: scale(1.06); }
+
+    /* Дети: ребёнок подпрыгивает, мячик летает */
+    .rc-children svg { animation: kid-bounce 4.4s ease-in-out infinite; }
+    .rc-children .rc-head { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 2.5; }
+    .rc-children .rc-body { stroke: var(--accent-2); stroke-width: 3.5; fill: none; stroke-linecap: round; }
+    .rc-children .rc-arm { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; animation: arm-wave 3.2s ease-in-out infinite; }
+    .rc-children .rc-ball { fill: var(--accent-2); animation: ball-float 2.8s ease-in-out infinite; }
+    @keyframes kid-bounce { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-5px); } 50% { transform: translateY(-5px); } 75% { transform: translateY(0); } }
+    @keyframes arm-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(8deg); } transform-origin: 18px 24px; }
+    @keyframes ball-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2px, -3px); } }
+
+    /* Банк: здание пульсирует, чип мигает */
+    .rc-bank svg { animation: bank-pulse 5s ease-in-out infinite; }
+    .rc-bank .rc-bank-bld { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; transition: fill 0.5s; }
+    .rc-bank:hover .rc-bank-bld { fill: var(--accent-2); }
+    .rc-bank .rc-bank-roof { fill: var(--accent); stroke: none; animation: roof-glow 3.6s ease-in-out infinite; }
+    .rc-bank .rc-bank-line { stroke: var(--accent-2); stroke-width: 3; stroke-linecap: round; }
+    .rc-bank .rc-bank-chip { fill: var(--accent-2); animation: chip-blink 1.9s ease-in-out infinite; }
+    @keyframes bank-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    @keyframes roof-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    @keyframes chip-blink { 0%, 100% { opacity: 1; r: 2.5; } 50% { opacity: 0.4; r: 3.4; } }
+
+    /* МВД: щит парит, звезда вращается, значок пульсирует */
+    .rc-mvd svg { animation: shield-float-rc 5.2s ease-in-out infinite; }
+    .rc-mvd .rc-shield { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 0 transparent); transition: filter 0.5s; }
+    .rc-mvd:hover .rc-shield { filter: drop-shadow(0 0 8px var(--glow)); }
+    .rc-mvd .rc-star { fill: var(--accent-2); stroke: none; animation: star-spin 6s linear infinite; transform-origin: 22px 22px; }
+    .rc-mvd .rc-badge { fill: var(--accent); stroke: var(--accent-2); stroke-width: 2; animation: badge-pulse 2.4s ease-in-out infinite; }
+    @keyframes shield-float-rc { 0%, 100% { transform: translateY(0) rotate(0); } 33% { transform: translateY(-6px) rotate(1.5deg); } 66% { transform: translateY(-3px) rotate(-1deg); } }
+    @keyframes star-spin { to { transform: rotate(360deg); } }
+    @keyframes badge-pulse { 0%, 100% { r: 3; opacity: 1; } 50% { r: 4.4; opacity: 0.55; } }
+
+    /* РКН: монитор наклоняется, замок закрывается, волна бежит */
+    .rc-rkn svg { animation: mon-tilt 4.6s ease-in-out infinite; }
+    .rc-rkn .rc-mon { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; transition: fill 0.5s; }
+    .rc-rkn:hover .rc-mon { fill: var(--accent-2); }
+    .rc-rkn .rc-lock { stroke: var(--accent-2); stroke-width: 3.5; stroke-linecap: round; }
+    .rc-rkn .rc-lock-body { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 2.5; }
+    .rc-rkn .rc-wave { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 14; stroke-dashoffset: 14; animation: wave-run 2.6s linear infinite; }
+    @keyframes mon-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
+    @keyframes wave-run { to { stroke-dashoffset: -42; } }
+
+    /* Плашка 112 — треугольник с молнией, вспышка */
+    .icon-urgent svg { animation: urgent-flash 3.6s ease-in-out infinite; }
+    .icon-urgent .lg-bolt { fill: var(--accent-2); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+    .icon-urgent:hover svg { transform: scale(1.1) rotate(4deg); }
+    @keyframes urgent-flash { 0%, 100% { opacity: 1; } 45% { opacity: 0.5; } 50% { opacity: 1; } }
+
+
+    /* Анимации иконок 15 шагов */
+    .step-card .card-logo svg { width: 100%; height: 100%; display: block; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .step-card:hover .card-logo svg { transform: scale(1.14) rotate(-3deg); }
+    .step-card:active .card-logo svg { transform: scale(0.94); transition-duration: 0.12s; }
+    .step-card .card-logo { overflow: hidden; position: relative; }
+
+    /* 1 lg-doc (документ с крестиком) — лист дрожит, крест мерцает */
+    .step-card .lg-doc { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-x { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw-menu 3s ease-in-out infinite 0.3s; }
+
+    /* 2 lg-screen + lg-cam (экран + камера) — экран мигает */
+    .step-card .lg-screen { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-cam { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; animation: flash 3.2s ease-in-out infinite; }
+
+    /* 3 lg-lock (замок) — дужка замка «защёлкивается» */
+    .step-card .lg-lock { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-lock-stem { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 20; stroke-dashoffset: 20; animation: check-draw-menu 2.6s ease-in-out infinite 0.2s; }
+
+    /* 4 lg-head/lg-body (человек) — покачивание */
+    .step-card .lg-head, .step-card .lg-head2, .step-card .lg-head3 { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-body, .step-card .lg-body2, .step-card .lg-body3 { stroke: var(--accent-2); stroke-width: 4; fill: none; stroke-linecap: round; }
+    .step-card .card-logo:nth-child(4) svg { animation: people-float 4.4s ease-in-out infinite; }
+
+    /* 5 lg-shield (щит) — парит */
+    .step-card .lg-shield { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 4; stroke-linejoin: round; animation: shield-float-rc 5s ease-in-out infinite; }
+
+    /* 6 lg-card + lg-cross (карта с крестом) — крест рисуется */
+    .step-card .lg-card { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-cross { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw-menu 3s ease-in-out infinite 0.5s; }
+
+    /* 7 lg-chat + lg-dot (чат с точкой) — точка пульсирует */
+    .step-card .lg-chat { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-dot { fill: var(--accent-2); animation: dot-pulse 2s ease-in-out infinite; }
+
+    /* 8 lg-folder + вкладка (папка) — папка приоткрывается */
+    .step-card .lg-folder { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-folder-tab { fill: var(--accent); opacity: 0.5; animation: roof-glow 3s ease-in-out infinite; }
+
+    /* 9 lg-acc + lg-acc-x (круг с крестом) — крест проявляется */
+    .step-card .lg-acc { fill: none; stroke: var(--accent); stroke-width: 3; animation: spin 8s linear infinite; }
+    .step-card .lg-acc-x { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw-menu 2.8s ease-in-out infinite 0.4s; }
+
+    /* 10 lg-mail (письмо) — линия конверта бежит */
+    .step-card .lg-mail { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-mail-line { stroke: var(--accent-2); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 22; stroke-dashoffset: 22; animation: check-draw-menu 2.4s ease-in-out infinite 0.3s; }
+
+    /* 11 lg-cam2 + lg-cam-lens (камера 2) — линза вращается */
+    .step-card .lg-cam2 { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-cam-lens { fill: none; stroke: var(--accent-2); stroke-width: 3; animation: spin 6s linear infinite; }
+
+    /* 12 lg-bank + lg-bank-line (банк) — линии мерцают */
+    .step-card .lg-bank { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-bank-line { stroke: var(--accent-2); stroke-width: 3; stroke-linecap: round; animation: flash 3s ease-in-out infinite; }
+
+    /* 13 lg-no + lg-no-line (знак запрета) — черта бежит */
+    .step-card .lg-no { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+    .step-card .lg-no-line { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 20; stroke-dashoffset: 20; animation: dash-move 2.2s linear infinite; }
+
+    /* 14 lg-head2/lg-body2 (два человека) — покачивание */
+    .step-card .card-logo:nth-child(14) svg { animation: people-float 4.8s ease-in-out infinite; }
+
+    /* 15 lg-clock + стрелки (часы) — стрелка тикает */
+    .step-card .lg-clock { fill: none; stroke: var(--accent); stroke-width: 3; }
+    .step-card .lg-clock-h, .step-card .lg-clock-m { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; }
+    .step-card .card-logo:nth-child(15) .lg-clock-m { animation: tick-step 2.4s steps(1, end) infinite; }
+    @keyframes tick-step { 0%, 85% { transform: none; } 90% { transform: rotate(6deg); transform-origin: 22px 22px; } 100% { transform: none; } }
+
+    /* Смещение задержки у соседних шагов — не синхронно */
+    .step-card:nth-child(2) .card-logo svg { animation-delay: 0.4s; }
+    .step-card:nth-child(5) .card-logo svg { animation-delay: 0.8s; }
+    .step-card:nth-child(8) .card-logo svg { animation-delay: 1.2s; }
+    .step-card:nth-child(11) .card-logo svg { animation-delay: 1.6s; }
+
+    /* hero щит — своё парение остаётся, но добавим лёгкий наклон при наведении */
+    .shield-stage:hover .shield { transform: scale(1.06) rotate(2deg); transition: transform 0.5s; }
+
+    /* Чекбоксы чек-листа и теста — галочка уже анимирована (check-draw) — добавляем bounce при отметке у обёртки */
+    .check-item:has(input:checked) .card-logo svg,
+    .check-item:has(input:checked) .check-tick-svg { animation: check-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+
+    .menu-trigger .menu-icon { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .menu-trigger[aria-expanded="true"] .menu-icon { transform: rotate(360deg); }
+    @keyframes menu-x { 0% { stroke-dasharray: 40; stroke-dashoffset: 0; } 100% { stroke-dasharray: 40; stroke-dashoffset: -40; } }
+
+
+    /* Плашка 112: телефон с сигналом — анимированная */
+    .icon-urgent { display: grid; width: 54px; height: 54px; place-items: center; margin: 0 auto 10px; border-radius: 16px; background: linear-gradient(135deg, var(--glow), var(--surface)); color: var(--accent-2); position: relative; overflow: hidden; box-shadow: 0 8px 24px var(--glow); }
+    .icon-urgent .urgent-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    /* Кольца сигнала — расходятся + пульс */
+    .icon-urgent .urg-ring1 { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-dasharray: 94; stroke-dashoffset: 94; animation: urg-ring-grow 3.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; transform-origin: 22px 22px; transform-box: fill-box; }
+    .icon-urgent .urg-ring2 { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 69; stroke-dashoffset: 69; animation: urg-ring-grow 3.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.9s; transform-origin: 22px 22px; transform-box: fill-box; }
+    @keyframes urg-ring-grow { 0% { transform: scale(0.55); opacity: 0.9; stroke-dashoffset: 94; } 70% { opacity: 0; } 100% { transform: scale(2.1); opacity: 0; stroke-dashoffset: 0; } }
+
+    /* Телефон: подъём-вибрация при «вызове» + лёгкий наклон */
+    .icon-urgent .urg-phone { fill: var(--surface-strong); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; transform-origin: 22px 22px; animation: urg-phone-lift 3s ease-in-out infinite; }
+    .icon-urgent:hover .urg-phone { animation: urg-phone-lift 0.9s ease-in-out infinite; filter: drop-shadow(0 0 8px var(--glow)); }
+    @keyframes urg-phone-lift { 0%, 100% { transform: translateY(0) rotate(-1deg); } 15% { transform: translateY(-5px) rotate(1deg); } 30% { transform: translateY(0) rotate(-0.5deg); } 42% { transform: translateY(-3px) rotate(0.5deg); } 55% { transform: translateY(0); } }
+
+    /* Отверстие трубки — мигает как индикатор вызова */
+    .icon-urgent .urg-phone-hole { fill: var(--accent-2); animation: urg-hole-blink 1.6s ease-in-out infinite; transform-origin: 28px 31px; }
+    @keyframes urg-hole-blink { 0%, 100% { opacity: 1; r: 3; } 50% { opacity: 0.35; r: 4.2; } }
+
+    /* Волны сигнала — бегут от трубки */
+    .icon-urgent .urg-w1 { fill: none; stroke: var(--accent-2); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 30; stroke-dashoffset: 30; animation: urg-wave-run 2.4s linear infinite; opacity: 0.85; }
+    .icon-urgent .urg-w2 { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 26; stroke-dashoffset: 26; animation: urg-wave-run 2.4s linear infinite 0.7s; opacity: 0.6; }
+    @keyframes urg-wave-run { 0% { stroke-dashoffset: 30; transform: translateY(0) scaleX(0.9); } 100% { stroke-dashoffset: -30; transform: translateY(-3px) scaleX(1.08); } }
+
+    /* Номер 112 — появляется по буквам + лёгкое свечение */
+    .icon-urgent .urg-112 { font: 700 9px/1 Inter, Arial, sans-serif; fill: var(--surface-strong); opacity: 0; transform: translateY(4px); animation: urg-112-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 0.4s, urg-112-glow 2.6s ease-in-out 1.2s infinite; }
+    @keyframes urg-112-in { to { opacity: 1; transform: translateY(0); } }
+    @keyframes urg-112-glow { 0%, 100% { fill: var(--surface-strong); } 50% { fill: var(--accent-2); } }
+
+    /* Вся плашка при наведении — лёгкий толчок (как виброзвонок) */
+    .urgent-note:hover .icon-urgent { animation: urg-shake 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 2; }
+    @keyframes urg-shake { 0%, 100% { transform: translate(0); } 20% { transform: translate(-2px, 1px); } 40% { transform: translate(2px, -1px); } 60% { transform: translate(-1px, 0); } }
+
+    /* Плашка целиком: граница слева пульсирует цветом */
+    .urgent-note { transition: border-color 0.5s, background 0.5s; }
+    .urgent-note:hover { border-left-color: var(--accent-2); background: linear-gradient(110deg, var(--glow), var(--surface)); }
+
+</style>
+</head>
+
+<body>
+<div class="stars" aria-hidden="true"></div>
+  <div class="ambient" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="orb orb-one"></div>
+    <div class="orb orb-two"></div>
+  </div>
+    <div class="float-emoji" style="left:8%;animation-delay:0s">🛡️</div>
+    <div class="float-emoji" style="left:24%;animation-delay:3s">🌟</div>
+    <div class="float-emoji" style="left:40%;animation-delay:6s">🔒</div>
+    <div class="float-emoji" style="left:56%;animation-delay:9s">✨</div>
+    <div class="float-emoji" style="left:72%;animation-delay:12s">🦸</div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>ПАМЯТКА БЕЗОПАСНОСТИ</span>
+      </div>
+
+      <button class="theme-button ripple" id="themeButton" type="button">
+        <span class="ink" aria-hidden="true"></span>
+        <span class="label-wrap"><span id="themeIcon" aria-hidden="true">☀️</span>
+        <span id="themeLabel">Сменить цвета</span></span>
+      </button>
+    </header>
+
+    
+    <nav class="mini-menu" aria-label="Навигация по памятке">
+      <button class="menu-trigger" id="menuTrigger" type="button" aria-expanded="false" aria-controls="navList">
+        <span class="menu-trigger-box" aria-hidden="true">
+          <svg class="menu-icon" viewBox="0 0 44 44" width="26" height="26"><path class="lg-menu lg-menu-top" d="M8 14h28"/><path class="lg-menu lg-menu-mid" d="M8 22h28"/><path class="lg-menu lg-menu-bot" d="M8 30h28"/></svg>
+        </span>
+        <span class="label-wrap"><span id="menuTriggerLabel">Меню</span></span>
+      </button>
+      <ul class="nav-dropdown" id="navList" role="listbox" aria-label="Разделы памятки" hidden>
+<li role="option" data-target="main" tabindex="0"><span class="nav-icon nav-icon-main" aria-hidden="true"><svg class="nav-svg nav-home" viewBox="0 0 44 44"><path class="lg-home" d="M22 10l-8 7v14h16V17l-8-7z"/><path class="lg-home-line" d="M14 22h16"/></svg></span>Главное</li>
+<li role="option" data-target="steps" tabindex="0"><span class="nav-icon nav-icon-steps" aria-hidden="true"><svg class="nav-svg nav-shield" viewBox="0 0 44 44"><path class="lg-shield" d="M22 6l14 9v14c0 8-6 13-14 17-8-4-14-9-14-17V15z"/><path class="lg-shield-check" d="M16 22l4 4 8-9"/></svg></span>Шаги</li>
+<li role="option" data-target="checklist" tabindex="0"><span class="nav-icon nav-icon-checklist" aria-hidden="true"><svg class="nav-svg nav-tick" viewBox="0 0 44 44"><circle class="lg-tick-circle" cx="22" cy="22" r="12"/><path class="lg-tick-path" d="M14 23l6 5 10-11"/></svg></span>Чек-лист</li>
+<li role="option" data-target="parents" tabindex="0"><span class="nav-icon nav-icon-parents" aria-hidden="true"><svg class="nav-svg nav-people" viewBox="0 0 44 44"><circle class="lg-head" cx="16" cy="15" r="7"/><path class="lg-body" d="M10 32c3-5 9-5 12 0"/><circle class="lg-head2" cx="30" cy="15" r="7"/><path class="lg-body2" d="M24 32c3-5 9-5 12 0"/></svg></span>Родителям</li>
+<li role="option" data-target="cyber" tabindex="0"><span class="nav-icon nav-icon-cyber" aria-hidden="true"><svg class="nav-svg nav-monitor" viewBox="0 0 44 44"><rect class="lg-monitor" x="10" y="10" width="24" height="24" rx="4"/><path class="lg-monitor-lock" d="M22 16v12M16 22h12"/><circle class="lg-monitor-dot" cx="34" cy="34" r="2"/></svg></span>Куда обратиться</li>
+<li role="option" data-target="quiz" tabindex="0"><span class="nav-icon nav-icon-quiz" aria-hidden="true"><svg class="nav-svg nav-quiz" viewBox="0 0 44 44"><rect class="lg-quiz" x="9" y="12" width="26" height="18" rx="3"/><path class="lg-quiz-x" d="M16 20l5 5 12-12"/><circle class="lg-quiz-dot" cx="36" cy="20" r="2.5"/></svg></span>Фишинг</li>
+<li role="option" data-target="challenge" tabindex="0"><span class="nav-icon nav-icon-challenge" aria-hidden="true"><svg class="nav-svg nav-bolt" viewBox="0 0 44 44"><path class="lg-bolt" d="M22 8l10 12-10 12-10-12z"/><path class="lg-bolt-line" d="M22 14v12"/></svg></span>Мой щит</li>
+</ul>
+    </nav>
+<main>
+      <section class="hero" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">Что делать, если что-то пошло не так</p>
+          <h1 id="pageTitle">
+            Памятка безопасности<br />
+            <span class="gradient-text">в сети</span>
+          </h1>
+
+          <p class="intro">
+            Пять шагов, чек-лист на 15 минут и одна страница для родителей.
+            Ничего не удаляй — доказательства важнее эмоций.
+          </p>
+
+          <div class="tags" aria-label="Информация о проекте">
+            <span class="tag tag-animated" data-tag="9А">#9А</span>
+            <span class="tag tag-animated" data-tag="ШКОЛА">#ШКОЛА</span>
+            <span class="tag tag-animated" data-tag="МАОУ">#МАОУ</span>
+            <span class="tag tag-animated" data-tag="СОШ">#СОШ</span>
+            <span class="tag tag-animated" data-tag="102Ф">#102Ф</span>
+            <span class="tag tag-animated" data-tag="ПРОЕКТНАЯ">#ПРОЕКТНАЯ</span>
+            <span class="tag tag-animated" data-tag="ДЕЯТЕЛЬНОСТЬ">#ДЕЯТЕЛЬНОСТЬ</span>
+          </div>
+        </div>
+
+        <div class="shield-stage" aria-label="Анимированный щит — символ защиты">
+          <div class="shield-glow"></div>
+          <svg class="shield" viewBox="0 0 220 250" role="img" aria-hidden="true">
+            <path class="shield-path"
+              d="M110 12 194 43v67c0 57-34 99-84 128-50-29-84-71-84-128V43z" />
+            <path class="shield-check" d="m67 126 29 29 59-64" />
+          </svg>
+        </div>
+      </section>
+
+      <section aria-labelledby="stepsTitle" id="steps">
+        <h2 class="section-heading" id="stepsTitle">Пять шагов, если столкнулся с буллингом или шантажом</h2>
+
+        <div class="steps">
+<div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><path class="lg-doc" d="M10 12h24v24H10z"/><path class="lg-x" d="M16 16l12 12M28 16l-12 12"/></svg></span>
+            <h3>Ничего не удаляй</h3>
+            <p>Переписка и профиль нарушителя нужны как доказательство. Удалишь — и доказывать будет нечем, даже если очень хочется стереть неприятное.</p>
+          </div>
+
+          
+<div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><rect class="lg-screen" x="6" y="8" width="32" height="24" rx="3"/><path class="lg-cam" d="M22 33v-5"/></svg></span>
+            <h3>Сделай скриншоты всех сообщений</h3>
+            <p>Снимай так, чтобы были видны ник, дата и время. Сохрани в отдельную папку «Доказательства» — не в общий чат, где всё может пропасть.</p>
+          </div>
+
+          
+<div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><rect class="lg-lock" x="14" y="16" width="16" height="14" rx="2"/><path class="lg-lock-stem" d="M20 16v-8c0-2 2-4 4-4"/></svg></span>
+            <h3>Заблокируй нарушителя во всех сетях</h3>
+            <p>Не отвечай, не спорь, не «объясняй человеку». Одна кнопка блокировки — и он больше не может писать тебе и видеть твой профиль.</p>
+          </div>
+
+          
+<div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="lg-head" cx="22" cy="16" r="8"/><path class="lg-body" d="M14 34c4-6 14-6 18 0"/></svg></span>
+            <h3>Расскажи родителям или взрослому, которому доверяешь</h3>
+            <p>Без страха, что отберут телефон. Приходить с проблемой — это нормально, за это не наказывают. Тянуть в одиночку в разы опаснее.</p>
+          </div>
+
+          
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><path class="lg-shield" d="M22 6l14 9v14c0 8-6 13-14 17-8-4-14-9-14-17V15z"/></svg></span>
+            <h3>Не плати и не выполняй требования шантажиста</h3>
+            <p>Ни денег, ни «фото взамен», ни «последнего звонка». Платёж не заканчивает давление — он подтверждает, что ты платишь, и требования растут.</p>
+          </div>
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><rect class="lg-card" x="7" y="12" width="30" height="20" rx="3"/><line class="lg-cross" x1="12" y1="22" x2="32" y2="22"/></svg></span>
+            <h3>Не вступай в переговоры и не оправдывайся</h3>
+            <p>Любой ответ — это топливо: шантажист видит, что тебя задевает, и давит сильнее. Молчание после блокировки — не грубость, а защита.</p>
+          </div>
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><path class="lg-chat" d="M8 10h28l-6 10H14l-6-10z"/><circle class="lg-dot" cx="30" cy="30" r="3"/></svg></span>
+            <h3>Сохрани доказательства не только скриншотами</h3>
+            <p>Сделай фото экрана с другого телефона (виден URL, ник, дата), запиши голосовое сообщение-объяснение для себя: что произошло, когда, кто. Это страховка, если скриншот «не откроется» у следователя.</p>
+          </div>
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><path class="lg-folder" d="M10 14h24v16H10z"/><path class="lg-folder-tab" d="M10 14h10l-5 6H10z"/></svg></span>
+            <h3>Не удаляй аккаунты и не меняй номера сгоряча</h3>
+            <p>Удаление профиля = уничтожение улик и потеря доступа к переписке для полиции. Сначала — скриншоты и заявление, потом — уход из сети, если нужно.</p>
+          </div>
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="lg-acc" cx="22" cy="22" r="12"/><path class="lg-acc-x" d="M16 16l12 12M28 16l-12 12"/></svg></span>
+            <h3>Сообщи в поддержку платформы — письменно</h3>
+            <p>Жалоба через форму (не в чат нарушителю): «буллинг/шантаж, угрозы, несовершеннолетний». Письменный ответ поддержки — ещё одно доказательство, что ты пытался остановить это сам.</p>
+          </div>
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><path class="lg-mail" d="M8 12h28l-14 10-14-10z"/><path class="lg-mail-line" d="M8 22h28"/></svg></span>
+            <h3>Если угрожают распространить фото или видео — не удаляй, а фиксируй</h3>
+            <p>Снимай всё: угрозы, ссылки, «примеры», которые присылают. Это материал для заявления по ст. 137 УК РФ (нарушение неприкосновенности частной жизни) и для блокировки ссылок через Роскомнадзор.</p>
+          </div>
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><rect class="lg-cam2" x="10" y="14" width="24" height="18" rx="3"/><circle class="lg-cam-lens" cx="26" cy="23" r="5"/></svg></span>
+            <h3>Расскажи второму взрослому — не только родителям</h3>
+            <p>Классный руководитель, школьный психолог, социальный педагог. Если дома отмахнутся — в школе обязаны отреагировать. Два взрослых = вдвое меньше шансов, что дело «замнут».</p>
+          </div>
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="lg-head2" cx="16" cy="15" r="7"/><path class="lg-body2" d="M10 32c3-5 9-5 12 0"/><circle class="lg-head3" cx="30" cy="15" r="7"/><path class="lg-body3" d="M24 32c3-5 9-5 12 0"/></svg></span>
+            <h3>Если деньги уже украдены — банк и полиция в тот же день</h3>
+            <p>Звонок в банк (заблокировать карту/перевод), затем заявление. Чем раньше — тем выше шанс отменить операцию. Скриншоты переписки с «покупкой» прикладывай к заявлению.</p>
+          </div>
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><rect class="lg-bank" x="8" y="13" width="28" height="19" rx="3"/><path class="lg-bank-line" d="M14 20h16M14 25h16"/></svg></span>
+            <h3>Не встречайся с нарушителем «разобраться»</h3>
+            <p>Никаких «отойдём поговорить» — ни в школе, ни во дворе, ни в сети. Любая встреча без взрослых превращает тебя из потерпевшего в участника драки, и доказательства обесцениваются.</p>
+          </div>
+          <div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><path class="lg-no" d="M22 6l12 18-12 18L10 24z"/><line class="lg-no-line" x1="14" y1="22" x2="30" y2="22"/></svg></span>
+            <h3>Вернись к обычной жизни — по расписанию</h3>
+            <p>Сон, еда, учёба, движение — не «потом». Буллинг бьёт по сну и аппетиту раньше, чем по настроению. Если через 2–3 недели не отпускает — к психологу, это не слабость, а травма, которую лечат.</p>
+          </div>
+<div class="step-card">
+            <span class="card-logo" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="lg-clock" cx="22" cy="22" r="12"/><line class="lg-clock-h" x1="22" y1="22" x2="22" y2="12"/><line class="lg-clock-m" x1="22" y1="22" x2="28" y2="26"/></svg></span>
+            <h3>Кража денег или шантаж — заявление в полицию</h3>
+            <p>Вместе с родителями, в отдел «К» МВД. Скриншоты и профиль нарушителя из шага 1 — это то, с чем идут писать заявление, а не пустые руки.</p>
+          </div>
+        </div>
+      
+        </div></section>
+
+      <section aria-labelledby="checkTitle" id="checklist">
+        <h2 class="section-heading" id="checkTitle">Чек-лист: 15 минут на учебный аккаунт</h2>
+
+        <div class="checklist">
+          <label class="check-item">
+            <input type="checkbox" />
+            <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text"><strong>Профиль закрыт</strong> — посты видят только друзья</span></span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" />
+            <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text"><strong>Геолокация и гео-теги на фото выключены</strong> — никто не видит, где ты был</span></span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" />
+            <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text"><strong>Дата рождения, школа, телефон скрыты</strong> из открытого профиля</span></span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" />
+            <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text"><strong>Двухфакторная аутентификация включена</strong> — одного пароля мало</span></span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" />
+            <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text"><strong>В друзьях нет незнакомых и «пустых» аккаунтов</strong> — почисти список за минуту</span></span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" />
+            <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text"><strong>Предпросмотр тегов включён</strong> — чужие отметки не публикуются без твоего согласия</span></span>
+          </label>
+
+          
+        </div>
+      </section>
+
+      <section aria-labelledby="parentsTitle" id="parents">
+        <h2 class="section-heading" id="parentsTitle">Родителям — одна страница</h2>
+
+        <div class="parents-card">
+          <p class="parents-lead">
+            Договорённости работают лучше запретов. Ребёнок должен знать: если он столкнулся с буллингом, шантажом или угрозами — можно прийти к вам, и <strong>гаджет не отберут и не отругают</strong>.
+          </p>
+
+          <h3 class="parents-sub">Тревожные признаки</h3>
+          <ul class="parents-list">
+            <li>экран вытесняет сон, учёбу, движение и живое общение;</li>
+            <li>ребёнок врёт о времени в сети;</li>
+            <li>бурно реагирует на ограничение телефона;</li>
+            <li>не высыпается из-за ночного скроллинга;</li>
+            <li>резко теряет в учёбе, становится вялым и раздражительным.</li>
+          </ul>
+
+          <p class="parents-foot">
+            Если это про вашего ребёнка — сначала пересмотрите режим, при выраженной зависимости — к специалисту.
+          </p>
+        </div>
+      </section>
+
+      <section class="cyber-help" aria-labelledby="cyber-help-title" id="cyber">
+  <h2 id="cyber-help-title">Кибербезопасность: куда обратиться</h2>
+  <p>
+    Если столкнулись с угрозами, травлей, мошенничеством или взломом,
+    расскажите взрослому, которому доверяете. Не отправляйте никому пароли
+    и коды подтверждения.
+  </p>
+
+  <div class="resource-list">
+    <article class="resource-card">
+      <div class="rc-icon rc-children" aria-hidden="true">
+        <svg viewBox="0 0 44 44"><circle class="rc-head" cx="22" cy="15" r="8"/><path class="rc-body" d="M12 33c3-5 9-5 14-2"/><path class="rc-arm" d="M18 24c3 2 6 1 8-1"/><circle class="rc-ball" cx="32" cy="26" r="3"/></svg>
+      </div>
+      <h3>Дети онлайн</h3>
+      <p>Помощь детям и подросткам при проблемах в интернете.</p>
+      <a href="https://detionline.com/" target="_blank" rel="noopener noreferrer">Перейти на сайт</a>
+    </article>
+
+    <article class="resource-card">
+      <div class="rc-icon rc-bank" aria-hidden="true">
+        <svg viewBox="0 0 44 44"><rect class="rc-bank-bld" x="8" y="13" width="28" height="19" rx="3"/><path class="rc-bank-roof" d="M12 13h20l-6 7h-8z"/><path class="rc-bank-line" d="M14 23h16M14 28h12"/><circle class="rc-bank-chip" cx="33" cy="22" r="2.5"/></svg>
+      </div>
+      <h3>Банк России</h3>
+      <p>Материалы о финансовом мошенничестве и защите от него.</p>
+      <a href="https://www.cbr.ru/" target="_blank" rel="noopener noreferrer">Перейти на сайт</a>
+    </article>
+
+    <article class="resource-card">
+      <div class="rc-icon rc-mvd" aria-hidden="true">
+        <svg viewBox="0 0 44 44"><path class="rc-shield" d="M22 6l13 9v14c0 8-6 13-14 17-8-4-14-9-14-17V15z"/><path class="rc-star" d="M22 14l3 5 6-4-1 7 5-6-7 1-4-6z"/><circle class="rc-badge" cx="30" cy="30" r="3"/></svg>
+      </div>
+      <h3>МВД России</h3>
+      <p>Официальный сайт Министерства внутренних дел.</p>
+      <a href="https://мвд.рф/" target="_blank" rel="noopener noreferrer">Перейти на сайт</a>
+    </article>
+
+    <article class="resource-card">
+      <div class="rc-icon rc-rkn" aria-hidden="true">
+        <svg viewBox="0 0 44 44"><rect class="rc-mon" x="10" y="11" width="24" height="22" rx="4"/><path class="rc-lock" d="M22 17v11M16 23h12"/><rect class="rc-lock-body" x="17" y="23" width="10" height="7" rx="3"/><line class="rc-wave" x1="14" y1="36" x2="30" y2="36"/></svg>
+      </div>
+      <h3>Роскомнадзор</h3>
+      <p>Информация о защите персональных данных и безопасности в интернете.</p>
+      <a href="https://rkn.gov.ru/" target="_blank" rel="noopener noreferrer">Перейти на сайт</a>
+    </article>
+  </div>
+
+  <aside class="urgent-note">
+    <div class="icon-wrap icon-urgent" aria-hidden="true">
+        <svg class="urgent-svg" viewBox="0 0 44 44" role="img" aria-label="Экстренная помощь 112">
+          <g class="urg-ring">
+            <circle cx="22" cy="22" r="15" class="urg-ring1"/>
+            <circle cx="22" cy="22" r="11" class="urg-ring2"/>
+          </g>
+          <path class="urg-phone" d="M17 30c1-6 6-10 10-10 7 0 11 5 11 14 0 4-1 6-3 7l-1-3c-2 1-4 1-6 1-3 0-6-1-7-3l1-1z"/>
+          <path class="urg-phone-hole" d="M30 31c0 2-2 3-4 3s-4-1-4-3 2-3 4-3 4 1 4 3z"/>
+          <g class="urg-waves">
+            <path class="urg-wave urg-w1" d="M12 16c2 0 4 0 6-1 2-1 3-2 3-4 0-1-1-2-2-3-1-1-2-1-3-1-2 0-4 1-5 2-1 1-2 3-2 5"/>
+            <path class="urg-wave urg-w2" d="M16 10c1 0 3 0 4-1 2-1 2-2 2-4 0-1-1-2-2-3-1-1-2-1-3-1-2 0-3 1-4 2-1 1-2 3-2 5"/>
+          </g>
+          <text class="urg-112" x="22" y="21" text-anchor="middle">112</text>
+        </svg>
+      </div>
+    <strong>Если опасность непосредственная:</strong>
+    сообщите взрослому рядом и позвоните по номеру 112.
+    Также можно обратиться к школьному психологу, классному руководителю
+    или администрации школы.
+  </aside>
+</section>
+
+<aside class="reminder quote">
+        <p class="quote-text">«Интернет помнит всё. Даже исчезающие сообщения».</p>
+        <p>Одна фраза, которую комиссия запомнит вместе с вашим именем.</p>
+      </aside>
+    </main>
+
+    <section class="safety-check" aria-labelledby="checkTitle" id="challenge">
+  <p class="eyebrow">Мини-челлендж</p>
+  <h2 class="section-heading" id="checkTitle">Мой цифровой щит</h2>
+  <p class="check-description">
+    Отметь правила, которые уже выполняешь. Прогресс сохранится на этом устройстве.
+  </p>
+
+  <div class="progress-track" aria-label="Прогресс выполнения правил">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <p class="progress-label" id="progressLabel" aria-live="polite">0 из 5 правил</p>
+
+  <div class="check-list">
+    <label class="check-item">
+      <input type="checkbox" />
+      <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text">У меня разные надёжные пароли</span></span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" />
+      <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text">Я никому не отправляю коды подтверждения</span></span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" />
+      <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text">Я проверяю ссылки перед тем, как открыть</span></span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" />
+      <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text">Я ограничил(а), кто видит мои публикации</span></span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" />
+      <span class="check-label"><svg class="check-tick-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="check-tick-path" d="M5 13l4 4L20 7" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="check-text">Я знаю, к кому обратиться за помощью</span></span>
+    </label>
+  </div>
+
+  <p class="shield-message" id="shieldMessage" aria-live="polite">
+    Каждый шаг делает тебя увереннее в интернете ✨
+  </p>
+</section>
+
+
+    <section class="safety-check" aria-labelledby="quizTitle" id="quiz">
+      <p class="eyebrow">Прикольное от себя</p>
+      <h2 class="section-heading" id="quizTitle">🎮 Поймай фишинг за 30 секунд</h2>
+      <p class="check-description">
+        Три сообщения. Одно — настоящее, два — ловушки. Отметь галочкой то, что открывать <strong>нельзя</strong>.
+      </p>
+      <div class="check-list">
+        <label class="check-item quiz-card"><input type="checkbox" /><span class="check-label"><span class="check-text"><strong>Госуслуги:</strong> «Ваш пароль истёк. Перейдите по ссылке для смены» — ссылка gosuslugi-login.ru</span></span></label>
+        <label class="check-item quiz-card"><input type="checkbox" /><span class="check-label"><span class="check-text"><strong>Классный руководитель:</strong> «Завтра собрание в 16:00, кабинет 214» — пришло с обычного номера школы</span></span></label>
+        <label class="check-item quiz-card"><input type="checkbox" /><span class="check-label"><span class="check-text"><strong>Банк:</strong> «Карта заблокирована. Назовите код из СМС для разблокировки» — звонок с неизвестного номера</span></span></label>
+      </div>
+      <p class="shield-message" id="quizMessage" aria-live="polite">Отметь галочкой то, что открывать <strong>нельзя</strong>. Правильный ответ — в конце страницы.</p>
+    </section>
+
+<footer>
+      Проект «Цифровая гигиена для школьников» · Сайт создал
+      <strong>Хомидов Джавохирхон</strong>
+    </footer>
+  </div>
+
+  <script>
+    const themeButton = document.getElementById("themeButton");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    themeButton.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      themeIcon.textContent = isLight ? "🌙" : "☀️";
+      themeLabel.textContent = isLight ? "Включить тёмную" : "Сменить цвета";
+    });
+  const checks = [...document.querySelectorAll(".check-item input")];
+const progressFill = document.getElementById("progressFill");
+const progressLabel = document.getElementById("progressLabel");
+const shieldMessage = document.getElementById("shieldMessage");
+const storageKey = "cortezery-digital-safety-checklist";
+
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  checks.forEach((check, index) => {
+    check.checked = saved[index] === true;
+  });
+} catch {
+  // Если хранилище недоступно, список всё равно работает до перезагрузки.
+}
+
+function updateSafetyProgress() {
+  const completed = checks.filter((check) => check.checked).length;
+  const percent = (completed / checks.length) * 100;
+
+  progressFill.style.width = `${percent}%`;
+  progressLabel.textContent = `${completed} из ${checks.length} правил`;
+
+  if (completed === checks.length) {
+    shieldMessage.textContent = "Цифровой щит активирован! Ты молодец 🛡️";
+  } else if (completed >= 3) {
+    shieldMessage.textContent = "Отличный прогресс — твоя защита становится крепче ✨";
+  } else {
+    shieldMessage.textContent = "Каждый шаг делает тебя увереннее в интернете ✨";
+  }
+
+  try {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(checks.map((check) => check.checked))
+    );
+  } catch {
+    // Страница продолжит работать, даже если сохранение недоступно.
+  }
+}
+
+checks.forEach((check) => check.addEventListener("change", updateSafetyProgress));
+updateSafetyProgress();
+
+
+
+  /* частицы + сдвиг текста при отметке */
+  (function () {
+    var items = document.querySelectorAll('.check-item, .quiz-card');
+    items.forEach(function (item) {
+      var cb = item.querySelector('input[type="checkbox"]');
+      if (!cb) return;
+      cb.addEventListener('change', function () {
+        if (!cb.checked) return;
+        var rect = cb.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + rect.height / 2;
+        for (var i = 0; i < 5; i++) {
+          var s = document.createElement('span');
+          s.className = 'spark';
+          s.style.left = cx + 'px';
+          s.style.top = cy + 'px';
+          var ang = (Math.PI * 2 / 5) * i + (Math.random() * 0.6 - 0.3);
+          var dist = 52 + Math.random() * 30;
+          s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+          s.style.setProperty('--dy', (Math.sin(ang) * dist - 18) + 'px');
+          s.style.background = ['var(--accent-2)', 'var(--accent)', 'var(--accent-2)', 'var(--accent)', '#f3f5ff'][i];
+          document.body.appendChild(s);
+          (function (el) { setTimeout(function () { el.remove(); }, 750); })(s);
+        }
+      });
+    });
+  })();
+
+    (function () {
+      var trigger = document.getElementById('menuTrigger');
+      var list = document.getElementById('navList');
+      if (!trigger || !list) return;
+      var triggerLabel = document.getElementById('menuTriggerLabel');
+      var navTargets = {
+        main: function () { return document.querySelector('.hero'); },
+        steps: function () { return document.getElementById('steps'); },
+        checklist: function () { return document.getElementById('checklist'); },
+        parents: function () { return document.getElementById('parents'); },
+        cyber: function () { return document.getElementById('cyber'); },
+        quiz: function () { return document.getElementById('quiz'); },
+        challenge: function () { return document.getElementById('challenge'); }
+      };
+
+      function closeMenu() {
+        list.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        if (triggerLabel) triggerLabel.textContent = 'Меню';
+      }
+
+      trigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = list.hidden;
+        list.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+        if (triggerLabel) triggerLabel.textContent = open ? 'Закрыть' : 'Меню';
+      });
+
+      list.querySelectorAll('li[data-target]').forEach(function (li) {
+        li.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var fn = navTargets[li.getAttribute('data-target')];
+          if (fn) {
+            var el = fn();
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          closeMenu();
+        });
+        li.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.click(); }
+        });
+      });
+
+      document.addEventListener('click', function () { closeMenu(); });
+    })();
+</script>
+</body>
+</html>
